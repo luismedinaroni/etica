@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biodiversidad UTA — Galería Fotográfica Interactiva</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter y Playfair Display para toques editoriales -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <!-- Font Awesome para iconografía limpia -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            surface: '#121216',
+            cardBack: '#18181f',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Configuración esencial para el efecto 3D Flip Card con perspectiva */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.75s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+    }
+
+    /* Giro al posar el cursor (Desktop) o al activar clase .is-flipped (Móvil / Tap) */
+    @media (hover: hover) and (pointer: fine) {
+      .flip-card:hover .flip-card-inner {
+        transform: rotateY(180deg);
+      }
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Barra de desplazamiento personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+
+    /* Animación suave de entrada */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.5s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Fondo ambiental sutil -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-40 w-[30rem] h-[30rem] bg-indigo-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Barra de navegación superior -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-obsidian/80 border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Logotipo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <i class="fa-solid fa-camera-retro text-zinc-950 text-lg"></i>
+        </div>
+        <div>
+          <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-white">Lumina<span class="text-amber-400">.3D</span></span>
+          <p class="text-[11px] text-zinc-400 hidden sm:block tracking-wider uppercase">Archivo Visual Interactivo</p>
+        </div>
+      </div>
+
+      <!-- Acciones principales -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Botón Añadir Fotografía -->
+        <button
+          id="openAddModalBtn"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 font-semibold text-sm transition-all shadow-lg shadow-amber-500/20 cursor-pointer"
+        >
+          <i class="fa-solid fa-plus"></i>
+          <span>Agregar Foto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    
+    <!-- Encabezado de sección e instrucciones -->
+    <section class="mb-8 sm:mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-amber-400 font-medium mb-3">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Pasa el cursor o toca cualquier tarjeta para descubrir su historia</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif font-semibold text-white tracking-tight leading-tight">
+          Fragmentos del mundo en <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500">perspectiva 3D</span>
+        </h1>
+        <p class="mt-3 text-zinc-400 text-sm sm:text-base leading-relaxed">
+          Explora nuestra curaduría fotográfica. Cada captura guarda detrás coordenadas, fecha de expedición y la historia detrás del lente.
+        </p>
+      </div>
+
+      <!-- Buscador -->
+      <div class="w-full lg:w-80">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Buscar título, lugar o etiqueta..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 transition-all"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Filtros por Categoría y Contador -->
+    <section class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/70">
+      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
+        <!-- Botones generados dinámicamente por JS -->
+      </div>
+      <div class="text-xs text-zinc-400 font-medium shrink-0">
+        Mostrando <span id="photoCount" class="text-white font-semibold">0</span> fotografías
+      </div>
+    </section>
+
+    <!-- Cuadrícula Responsiva de Flip Cards -->
+    <section id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
+      <!-- Tarjetas generadas dinámicamente por JS -->
+    </section>
+
+    <!-- Estado Vacío (si no hay coincidencias en búsqueda/filtro) -->
+    <div id="emptyState" class="hidden py-20 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-surface border border-zinc-800 flex items-center justify-center text-zinc-500 text-2xl">
+        <i class="fa-regular fa-images"></i>
+      </div>
+      <h3 class="text-lg font-semibold text-white">No se encontraron fotografías</h3>
+      <p class="text-zinc-400 text-sm mt-1 max-w-md mx-auto">
+        No hay tarjetas que coincidan con tu búsqueda o categoría actual. Prueba con otro término o agrega una nueva foto.
+      </p>
+      <button
+        id="resetFiltersBtn"
+        class="mt-5 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-white transition-colors cursor-pointer"
+      >
+        Restablecer filtros
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="border-t border-zinc-800/80 bg-obsidian/60 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <p>© 2026 Lumina 3D Galería Interactiva. Todos los derechos reservados.</p>
+      <div class="flex items-center gap-4">
+        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-computer-mouse text-amber-500/80"></i> Hover para voltear</span>
+        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-hand-pointer text-amber-500/80"></i> Toca en móvil</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL PARA AGREGAR / EDITAR FOTOGRAFÍA -->
+  <div id="photoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity">
+    <div class="bg-surface border border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-fade-up">
+      <!-- Cabecera del Modal -->
+      <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+            <i class="fa-solid fa-image"></i>
+          </div>
+          <h2 id="modalTitle" class="text-lg font-semibold text-white">Agregar Nueva Fotografía</h2>
+        </div>
+        <button id="closeModalBtn" class="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Formulario -->
+      <form id="photoForm" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="editPhotoId" value="" />
+
+        <div>
+          <label for="inputTitle" class="block text-xs font-medium text-zinc-300 mb-1.5">Título de la fotografía *</label>
+          <input
+            type="text"
+            id="inputTitle"
+            required
+            placeholder="Ej. Amanecer en los Dolomitas"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inputCategory" class="block text-xs font-medium text-zinc-300 mb-1.5">Categoría *</label>
+            <select
+              id="inputCategory"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white focus:outline-none focus:border-amber-500"
+            >
+              <option value="Naturaleza">Naturaleza</option>
+              <option value="Arquitectura">Arquitectura</option>
+              <option value="Urbano">Urbano</option>
+              <option value="Retrato">Retrato</option>
+              <option value="Aventura">Aventura</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inputCamera" class="block text-xs font-medium text-zinc-300 mb-1.5">Parámetros (ISO, Apertura, Velocidad)</label>
+            <input
+              type="text"
+              id="inputCamera"
+              placeholder="Ej. ISO 100 · f/1.8 · 1/500s"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inputLocation" class="block text-xs font-medium text-zinc-300 mb-1.5">Ubicación *</label>
+            <input
+              type="text"
+              id="inputLocation"
+              required
+              placeholder="Ej. Tirol del Sur, Italia"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label for="inputCamera" class="block text-xs font-medium text-zinc-300 mb-1.5">Equipo / Datos técnicos</label>
+            <input
+              type="text"
+              id="inputCamera"
+              placeholder="Ej. Sony A7IV · 35mm f/1.8"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="inputImageUrl" class="block text-xs font-medium text-zinc-300">URL de la imagen *</label>
+            <button type="button" id="randomSampleBtn" class="text-[11px] text-amber-400 hover:text-amber-300 underline cursor-pointer">
+              Usar imagen de muestra aleatoria
+            </button>
+          </div>
+          <input
+            type="url"
+            id="inputImageUrl"
+            required
+            placeholder="https://images.unsplash.com/..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500"
+          />
+        </div>
+
+        <div>
+          <label for="inputDescription" class="block text-xs font-medium text-zinc-300 mb-1.5">Descripción breve / Historia *</label>
+          <textarea
+            id="inputDescription"
+            rows="3"
+            required
+            placeholder="Escribe una reseña sobre el momento, la luz o la historia detrás de esta fotografía..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Botones del Formulario -->
+        <div class="pt-2 flex items-center justify-end gap-3 border-t border-zinc-800">
+          <button
+            type="button"
+            id="cancelModalBtn"
+            class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-zinc-200 transition-colors cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-sm font-semibold text-zinc-950 shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+          >
+            Guardar Tarjeta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notificación Toast no intrusiva -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-zinc-900 border border-zinc-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toastMessage">Operación completada</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Colección inicial de fotografías de alta calidad con metadatos detallados.
+     */
+    const initialPhotos = [
+      {
+        id: 'photo-1',
+        title: 'Cumbre entre Niebla Dorada',
+        category: 'Naturaleza',
+        location: 'Patagonia, Argentina',
+        date: '18 Noviembre, 2025',
+        camera: 'ISO 100 · f/2.8 · 1/640s',
+        imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
+        description: 'Los primeros rayos del alba atraviesan la neblina matinal sobre el valle glaciar, tiñendo de oro las laderas silenciosas antes del despertar del viento.'
+      },
+      {
+        id: 'photo-2',
+        title: 'Geometría de Cristal y Acero',
+        category: 'Arquitectura',
+        location: 'Tokio, Japón',
+        date: '04 Octubre, 2025',
+        camera: 'ISO 64 · f/8.0 · 1/250s',
+        imageUrl: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
+        description: 'Perspectiva contrapicada que captura el diálogo simétrico entre rascacielos contemporáneos y el cielo limpio del otoño japonés.'
+      },
+      {
+        id: 'photo-3',
+        title: 'Luces de Neón bajo la Lluvia',
+        category: 'Urbano',
+        location: 'Seúl, Corea del Sur',
+        date: '22 Septiembre, 2025',
+        camera: 'ISO 800 · f/1.7 · 1/125s',
+        imageUrl: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=900&q=80',
+        description: 'El asfalto húmedo multiplica los reflejos eléctricos de los callejones nocturnos mientras la ciudad mantiene su pulso vibrante pasada la medianoche.'
+      },
+      {
+        id: 'photo-4',
+        title: 'Sendero sobre las Nubes',
+        category: 'Aventura',
+        location: 'Dolomitas, Italia',
+        date: '12 Agosto, 2025',
+        camera: 'ISO 100 · f/5.6 · 1/1000s',
+        imageUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
+        description: 'A más de 2,700 metros de altitud, la arista rocosa parece flotar sobre un océano de nubes compactas tras una tormenta de verano.'
+      },
+      {
+        id: 'photo-5',
+        title: 'Mirada en Clarooscuro',
+        category: 'Retrato',
+        location: 'Oaxaca, México',
+        date: '03 Julio, 2025',
+        camera: 'ISO 200 · f/1.2 · 1/400s',
+        imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80',
+        description: 'Retrato íntimo iluminado únicamente por la luz lateral de un patio colonial, resaltando la expresividad natural y las texturas cálidas.'
+      },
+      {
+        id: 'photo-6',
+        title: 'Cúpula del Silencio',
+        category: 'Arquitectura',
+        location: 'Estambul, Turquía',
+        date: '19 Mayo, 2025',
+        camera: 'ISO 400 · f/4.0 · 1/80s',
+        imageUrl: 'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=900&q=80',
+        description: 'Bóvedas centenarias bañadas por haces de luz oblicua que revelan patrones geométricos tallados con precisión artesanal.'
+      },
+      {
+        id: 'photo-7',
+        title: 'Marea Turquesa en el Norte',
+        category: 'Naturaleza',
+        location: 'Islas Lofoten, Noruega',
+        date: '29 Marzo, 2025',
+        camera: 'ISO 100 · f/11 · 1/30s',
+        imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+        description: 'El contraste inesperado entre aguas cristalinas de tono caribeño y los picos nevados que custodian el círculo polar ártico.'
+      },
+      {
+        id: 'photo-8',
+        title: 'Travesía en el Desierto Rojo',
+        category: 'Aventura',
+        location: 'Wadi Rum, Jordania',
+        date: '11 Febrero, 2025',
+        camera: 'ISO 160 · f/4.5 · 1/800s',
+        imageUrl: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=80',
+        description: 'Dunas esculpidas por vientos milenarios donde el horizonte se funde con monolitos de arenisca bajo el sol del atardecer.'
+      }
+    ];
+
+    // Imágenes de muestra para facilitar pruebas al usuario en el modal
+    const sampleImageUrls = [
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80'
+    ];
+
+    // Estado de la aplicación
+    let photos = [];
+    let selectedCategory = 'Todas';
+    let searchQuery = '';
+
+    // Referencias al DOM
+    const galleryGrid = document.getElementById('galleryGrid');
+    const categoryFilters = document.getElementById('categoryFilters');
+    const photoCount = document.getElementById('photoCount');
+    const searchInput = document.getElementById('searchInput');
+    const emptyState = document.getElementById('emptyState');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    // Referencias Modal
+    const photoModal = document.getElementById('photoModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const photoForm = document.getElementById('photoForm');
+    const openAddModalBtn = document.getElementById('openAddModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const randomSampleBtn = document.getElementById('randomSampleBtn');
+
+    // Campos del formulario
+    const editPhotoId = document.getElementById('editPhotoId');
+    const inputTitle = document.getElementById('inputTitle');
+    const inputCategory = document.getElementById('inputCategory');
+    const inputDate = document.getElementById('inputDate');
+    const inputLocation = document.getElementById('inputLocation');
+    const inputCamera = document.getElementById('inputCamera');
+    const inputImageUrl = document.getElementById('inputImageUrl');
+    const inputDescription = document.getElementById('inputDescription');
+
+    /**
+     * Inicializa los datos desde localStorage o usa la colección predeterminada.
+     */
+    function initStorage() {
+      try {
+        const saved = localStorage.getItem('lumina_3d_photos_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          photos = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...initialPhotos];
+        } else {
+          photos = [...initialPhotos];
+          savePhotos();
+        }
+      } catch (e) {
+        photos = [...initialPhotos];
+      }
+    }
+
+    function savePhotos() {
+      try {
+        localStorage.setItem('lumina_3d_photos_v1', JSON.stringify(photos));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    /**
+     * Devuelve colores de insignia según la categoría.
+     */
+    function getCategoryBadgeStyle(category) {
+      const styles = {
+        'Naturaleza': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        'Arquitectura': 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+        'Urbano': 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+        'Retrato': 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        'Aventura': 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+      };
+      return styles[category] || 'bg-zinc-500/20 text-zinc-300 border-zinc-500/30';
+    }
+
+    /**
+     * Renderiza los botones de filtro por categoría.
+     */
+    function renderCategoryFilters() {
+      const categories = ['Todas', ...new Set(photos.map(p => p.category))];
+      categoryFilters.innerHTML = categories.map(cat => {
+        const isActive = cat === selectedCategory;
+        return `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="category-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all shrink-0 cursor-pointer ${
+              isActive
+                ? 'bg-white text-zinc-950 shadow-md'
+                : 'bg-surface text-zinc-400 hover:text-white hover:bg-zinc-800/80 border border-zinc-800'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.category;
+          renderCategoryFilters();
+          renderGallery();
+        });
+      });
+    }
+
+    /**
+     * Renderiza la cuadrícula de tarjetas giratorias 3D.
+     */
+    function renderGallery() {
+      const query = searchQuery.trim().toLowerCase();
+
+      const filtered = photos.filter(photo => {
+        const matchesCat = selectedCategory === 'Todas' || photo.category === selectedCategory;
+        const matchesQuery =
+          !query ||
+          photo.title.toLowerCase().includes(query) ||
+          photo.location.toLowerCase().includes(query) ||
+          photo.category.toLowerCase().includes(query) ||
+          photo.description.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      photoCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        galleryGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      galleryGrid.innerHTML = filtered.map((photo, index) => {
+        const badgeStyle = getCategoryBadgeStyle(photo.category);
+        const fallbackImg = `https://placehold.co/800x1000/18181f/a1a1aa?text=${encodeURIComponent(photo.title)}`;
+
+        return `
+          <article
+            class="flip-card perspective-1000 h-[420px] sm:h-[440px] w-full animate-fade-up select-none group cursor-pointer"
+            style="animation-delay: ${index * 50}ms"
+            data-id="${photo.id}"
+            tabindex="0"
+            role="button"
+            aria-label="Tarjeta fotográfica: ${photo.title}. Haz clic o pasa el cursor para ver detalles."
+          >
+            <div class="flip-card-inner shadow-2xl shadow-black/50 rounded-[1.25rem]">
+              
+              <!-- CARA FRONTAL: Fotografía -->
+              <div class="flip-card-front bg-surface border border-zinc-800/90">
+                <img
+                  src="${photo.imageUrl}"
+                  alt="${photo.title}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='${fallbackImg}';"
+                  class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                />
+                
+                <!-- Gradiente sutil inferior para legibilidad -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+
+                <!-- Etiqueta superior de categoría -->
+                <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border ${badgeStyle}">
+                    ${photo.category}
+                  </span>
+                  <span class="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white/80 flex items-center justify-center text-xs" title="Voltear tarjeta">
+                    <i class="fa-solid fa-rotate"></i>
+                  </span>
+                </div>
+
+                <!-- Título rápido en el frente -->
+                <div class="absolute bottom-0 inset-x-0 p-5">
+                  <p class="text-xs text-amber-300/90 font-medium flex items-center gap-1.5 mb-1">
+                    <i class="fa-solid fa-location-dot text-[10px]"></i>
+                    <span>${photo.location}</span>
+                  </p>
+                  <h2 class="text-lg sm:text-xl font-serif font-semibold text-white leading-snug line-clamp-2">
+                    ${photo.title}
+                  </h2>
+                </div>
+              </div>
+
+              <!-- CARA TRASERA: Información detallada -->
+              <div class="flip-card-back bg-gradient-to-br from-cardBack via-surface to-obsidian border border-zinc-700/80 p-6 flex flex-col justify-between">
+                <div>
+                  <!-- Cabecera del reverso -->
+                  <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeStyle}">
+                      ${photo.category}
+                    </span>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        class="edit-card-btn w-8 h-8 rounded-lg bg-zinc-800/80 hover:bg-amber-500 hover:text-zinc-950 text-zinc-300 flex items-center justify-center transition-colors cursor-pointer"
+                        data-id="${photo.id}"
+                        title="Editar información"
+                      >
+                        <i class="fa-solid fa-pen text-xs"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="delete-card-btn w-8 h-8 rounded-lg bg-zinc-800/80 hover:bg-rose-500 hover:text-white text-zinc-300 flex items-center justify-center transition-colors cursor-pointer"
+                        data-id="${photo.id}"
+                        title="Eliminar fotografía"
+                      >
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Título y Descripción -->
+                  <h3 class="mt-4 text-xl font-serif font-semibold text-white leading-snug">
+                    ${photo.title}
+                  </h3>
+
+                  <p class="mt-3 text-sm text-zinc-300 leading-relaxed line-clamp-5">
+                    ${photo.description}
+                  </p>
+                </div>
+
+                <!-- Metadatos técnicos y ubicación -->
+                <div class="pt-4 border-t border-zinc-800/90 space-y-2 text-xs">
+                  <div class="flex items-center gap-2.5 text-zinc-300">
+                    <i class="fa-solid fa-location-dot text-amber-400 w-4 text-center"></i>
+                    <span class="truncate font-medium">${photo.location}</span>
+                  </div>
+                  <div class="flex items-center gap-2.5 text-zinc-400">
+                    <i class="fa-regular fa-calendar text-amber-400/80 w-4 text-center"></i>
+                    <span>${photo.date}</span>
+                  </div>
+                  ${photo.camera ? `
+                    <div class="flex items-center gap-2.5 text-amber-300/90 font-mono text-[11px]">
+                      <i class="fa-solid fa-sliders text-amber-400/80 w-4 text-center"></i>
+                      <span class="truncate">${photo.camera}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachCardEvents();
+    }
+
+    /**
+     * Asigna eventos de interacción táctil/clic, teclado, edición y eliminación a cada tarjeta.
+     */
+    function attachCardEvents() {
+      // Soporte táctil y clic para voltear tarjeta (especialmente útil en móviles y tablets)
+      document.querySelectorAll('.flip-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          // Evitar voltear si se hizo clic en los botones de editar o borrar
+          if (e.target.closest('.edit-card-btn') || e.target.closest('.delete-card-btn')) {
+            return;
+          }
+          card.classList.toggle('is-flipped');
+        });
+
+        // Accesibilidad con teclado (Enter o Espacio)
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.classList.toggle('is-flipped');
+          }
+        });
+      });
+
+      // Botones de editar
+      document.querySelectorAll('.edit-card-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openEditModal(btn.dataset.id);
+        });
+      });
+
+      // Botones de eliminar
+      document.querySelectorAll('.delete-card-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deletePhoto(btn.dataset.id);
+        });
+      });
+    }
+
+    /**
+     * Abre el modal en modo creación.
+     */
+    function openAddModal() {
+      modalTitle.textContent = 'Agregar Nueva Fotografía';
+      editPhotoId.value = '';
+      photoForm.reset();
+      inputDate.value = new Date().toLocaleDateString('es-ES', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+      photoModal.classList.remove('hidden');
+      photoModal.classList.add('flex');
+      inputTitle.focus();
+    }
+
+    /**
+     * Abre el modal en modo edición con los datos cargados.
+     */
+    function openEditModal(id) {
+      const photo = photos.find(p => p.id === id);
+      if (!photo) return;
+
+      modalTitle.textContent = 'Editar Información de la Foto';
+      editPhotoId.value = photo.id;
+      inputTitle.value = photo.title;
+      inputCategory.value = photo.category;
+      inputDate.value = photo.date;
+      inputLocation.value = photo.location;
+      inputCamera.value = photo.camera || '';
+      inputImageUrl.value = photo.imageUrl;
+      inputDescription.value = photo.description;
+
+      photoModal.classList.remove('hidden');
+      photoModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      photoModal.classList.add('hidden');
+      photoModal.classList.remove('flex');
+    }
+
+    /**
+     * Elimina una tarjeta fotográfica y actualiza la vista.
+     */
+    function deletePhoto(id) {
+      photos = photos.filter(p => p.id !== id);
+      savePhotos();
+      if (selectedCategory !== 'Todas' && !photos.some(p => p.category === selectedCategory)) {
+        selectedCategory = 'Todas';
+      }
+      renderCategoryFilters();
+      renderGallery();
+      showToast('Fotografía eliminada de la galería', 'trash');
+    }
+
+    /**
+     * Muestra un mensaje toast temporal.
+     */
+    let toastTimeout;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMessage.textContent = message;
+      toastIcon.className = type === 'trash'
+        ? 'fa-solid fa-trash-can text-rose-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // Event Listeners globales
+    openAddModalBtn.addEventListener('click', openAddModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    cancelModalBtn.addEventListener('click', closeModal);
+
+    photoModal.addEventListener('click', (e) => {
+      if (e.target === photoModal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !photoModal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    randomSampleBtn.addEventListener('click', () => {
+      const randomUrl = sampleImageUrls[Math.floor(Math.random() * sampleImageUrls.length)];
+      inputImageUrl.value = randomUrl;
+    });
+
+    photoForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const photoData = {
+        title: inputTitle.value.trim(),
+        category: inputCategory.value,
+        date: inputDate.value.trim(),
+        location: inputLocation.value.trim(),
+        camera: inputCamera.value.trim(),
+        imageUrl: inputImageUrl.value.trim(),
+        description: inputDescription.value.trim()
+      };
+
+      const existingId = editPhotoId.value;
+
+      if (existingId) {
+        photos = photos.map(p => (p.id === existingId ? { ...p, ...photoData } : p));
+        showToast('Información actualizada correctamente');
+      } else {
+        const newPhoto = {
+          id: 'photo-' + Date.now(),
+          ...photoData
+        };
+        photos.unshift(newPhoto);
+        showToast('Nueva tarjeta añadida a la galería');
+      }
+
+      savePhotos();
+      renderCategoryFilters();
+      renderGallery();
+      closeModal();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGallery();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      selectedCategory = 'Todas';
+      searchQuery = '';
+      searchInput.value = '';
+      renderCategoryFilters();
+      renderGallery();
+    });
+
+    // Inicialización al cargar la página
+    initStorage();
+    renderCategoryFilters();
+    renderGallery();
+  </script>
+</body>
+</html>
