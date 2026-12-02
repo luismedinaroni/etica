@@ -257,11 +257,9 @@
               id="inputCategory"
               class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm text-white focus:outline-none focus:border-amber-500"
             >
-              <option value="Naturaleza">Naturaleza</option>
-              <option value="Arquitectura">Arquitectura</option>
-              <option value="Urbano">Urbano</option>
-              <option value="Retrato">Retrato</option>
-              <option value="Aventura">Aventura</option>
+              <option value="Fauna Campus">Fauna Campus</option>
+              <option value="Comunidad">Comunidad</option>
+              <option value="Campus">Campus</option>
             </select>
           </div>
 
@@ -346,162 +344,80 @@
     const TODAY_DATE_LABEL = '1 de diciembre de 2026';
 
     /**
-     * Genera un SVG de vista previa limpia con el nombre exacto del archivo y una escena representativa
-     * para que se vea de inmediato en el navegador, y si el archivo local existe en la misma carpeta
-     * intenta cargarlo primero.
-     */
-    function createLocalAssetPlaceholder(filename, shortTitle, accentColor, bgColor, emojiSymbol) {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
-          <defs>
-            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${bgColor}" />
-              <stop offset="100%" stop-color="#09090b" />
-            </linearGradient>
-          </defs>
-          <rect width="800" height="1000" fill="url(#bgGrad)" />
-          <circle cx="400" cy="390" r="165" fill="${accentColor}" fill-opacity="0.14" stroke="${accentColor}" stroke-opacity="0.4" stroke-width="3" />
-          <text x="400" y="435" text-anchor="middle" font-size="130">${emojiSymbol}</text>
-          <rect x="70" y="620" width="660" height="230" rx="28" fill="#121216" fill-opacity="0.88" stroke="#27272a" stroke-width="2" />
-          <text x="400" y="685" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700">${shortTitle}</text>
-          <text x="400" y="732" text-anchor="middle" fill="#fbbf24" font-family="Inter, Arial, sans-serif" font-size="20">Biodiversidad UTA · 1 de diciembre de 2026</text>
-          <text x="400" y="785" text-anchor="middle" fill="#a1a1aa" font-family="monospace" font-size="18">${filename}</text>
-        </svg>
-      `.trim();
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    }
-
-    /**
-     * Colección inicial de 8 fotografías correspondientes a los fragmentos de la UTA.
+     * Colección inicial de 8 fotografías enlazadas directamente a los archivos locales de la carpeta.
      */
     const initialPhotos = [
       {
         id: 'photo-1',
-        title: 'Canino en suéter rosa',
-        category: 'Naturaleza',
+        title: 'Perrita con suéter rosa en el campus',
+        category: 'Fauna Campus',
         date: TODAY_DATE_LABEL,
         camera: 'ISO 200 · f/2.8 · 1/500s',
-        localFile: 'WhatsApp Image 2026-12-01 at 12.11.06 PM.jpeg',
-        imageUrl: createLocalAssetPlaceholder(
-          'WhatsApp Image 2026-12-01 at 12.11.06 PM.jpeg',
-          'Canino en suéter rosa',
-          '#f472b6',
-          '#271522',
-          '🐕'
-        ),
-        description: 'Un perro amistoso con suéter rosa estampado descansa tranquilamente sobre el pavimento de concreto junto a las líneas pintadas en verde de la cancha.'
+        imageUrl: 'WhatsApp Image 2026-12-01 at 12.11.06 PM.jpeg',
+        description: 'Una de las perritas comunitarias más queridas de la Universidad Tecnológica de Aguascalientes descansando sobre el concreto con su abrigador suéter rosa de lunares.'
       },
       {
         id: 'photo-2',
-        title: 'Descanso bajo el pupitre',
-        category: 'Urbano',
+        title: 'Siesta bajo el escritorio',
+        category: 'Fauna Campus',
         date: TODAY_DATE_LABEL,
         camera: 'ISO 800 · f/1.8 · 1/125s',
-        localFile: 'WhatsApp Image 2026-12-01 at 1.27.04 PM.jpeg',
-        imageUrl: createLocalAssetPlaceholder(
-          'WhatsApp Image 2026-12-01 at 1.27.04 PM.jpeg',
-          'Descanso bajo el pupitre',
-          '#94a3b8',
-          '#18181f',
-          '🐾'
-        ),
-        description: 'Un perro negro reposa en calma sobre el piso de loseta blanca debajo de la estructura metálica de un pupitre durante la jornada en interior.'
+        imageUrl: 'WhatsApp Image 2026-12-01 at 1.27.04 PM.jpeg',
+        description: 'Un perrito negro tomando una tranquila siesta debajo de una mesa dentro de las instalaciones académicas, parte cotidiana de la convivencia en la UTA.'
       },
       {
         id: 'photo-3',
-        title: 'Ardilla entre el follaje',
-        category: 'Naturaleza',
+        title: 'Ardilla entre la vegetación',
+        category: 'Fauna Campus',
         date: TODAY_DATE_LABEL,
         camera: 'ISO 400 · f/4.0 · 1/400s',
-        localFile: 'WhatsApp Image 2026-12-01 at 1.28.08 PM.jpeg',
-        imageUrl: createLocalAssetPlaceholder(
-          'WhatsApp Image 2026-12-01 at 1.28.08 PM.jpeg',
-          'Ardilla entre el follaje',
-          '#4ade80',
-          '#112419',
-          '🐿️'
-        ),
-        description: 'Una ardilla gris explora y se alimenta entre la vegetación rastrera verde y la tierra del campus, mostrando la fauna que convive en las áreas verdes.'
+        imageUrl: 'WhatsApp Image 2026-12-01 at 1.28.08 PM.jpeg',
+        description: 'Ardilla gris captada entre las áreas verdes y hojarasca del campus universitario mientras busca alimento.'
       },
       {
         id: 'photo-4',
-        title: 'Equipo UTA 2025',
-        category: 'Aventura',
+        title: 'Equipo deportivo con emblema UT',
+        category: 'Comunidad',
         date: TODAY_DATE_LABEL,
         camera: 'ISO 160 · f/5.6 · 1/640s',
-        localFile: 'WhatsApp Image 2026-12-01 at 1.43.46 PM.jpeg',
-        imageUrl: createLocalAssetPlaceholder(
-          'WhatsApp Image 2026-12-01 at 1.43.46 PM.jpeg',
-          'Equipo UTA 2025',
-          '#fbbf24',
-          '#241d11',
-          '⚾'
-        ),
-        description: 'Integrantes del equipo y acompañantes con playeras UTA 2025 sostienen un tapete circular con el emblema UT al aire libre junto a árboles y edificios del campus.'
+        imageUrl: 'WhatsApp Image 2026-12-01 at 1.43.46 PM.jpeg',
+        description: 'Estudiantes y entrenador reunidos junto al edificio universitario sosteniendo con orgullo el tapete circular con el emblema de la Universidad Tecnológica.'
       },
       {
         id: 'photo-5',
-        title: 'Edificio con paneles solares UT',
-        category: 'Arquitectura',
+        title: 'Edificio principal con paneles solares UT',
+        category: 'Campus',
         date: TODAY_DATE_LABEL,
         camera: 'ISO 100 · f/8.0 · 1/1000s',
-        localFile: 'image_271c5d.png',
-        imageUrl: createLocalAssetPlaceholder(
-          'image_271c5d.png',
-          'Edificio con paneles solares UT',
-          '#38bdf8',
-          '#111e2b',
-          '☀️'
-        ),
-        description: 'Amplio edificio universitario con cubierta inclinada donde los paneles solares forman las siglas UT sobre el prado verde y una portería.'
+        imageUrl: 'Captura de pantalla 2026-12-01 180557.png',
+        description: 'Vista frontal de la emblemática fachada inclinada de la UTA con arreglos de paneles solares formando las siglas UT frente al área verde.'
       },
       {
         id: 'photo-6',
-        title: 'Tótem azul UT al atardecer',
-        category: 'Arquitectura',
+        title: 'Torre monumento azul al atardecer',
+        category: 'Campus',
         date: TODAY_DATE_LABEL,
         camera: 'ISO 125 · f/4.5 · 1/500s',
-        localFile: 'image_271c7e.png',
-        imageUrl: createLocalAssetPlaceholder(
-          'image_271c7e.png',
-          'Tótem azul UT al atardecer',
-          '#60a5fa',
-          '#12192e',
-          '🌅'
-        ),
-        description: 'El monumento vertical azul con el emblema circular UT recibe la luz cálida del atardecer junto a los árboles y senderos peatonales.'
+        imageUrl: 'Captura de pantalla 2026-12-01 180645.png',
+        description: 'Estructura monumental azul con el escudo institucional iluminada por los rayos del sol entre árboles y jardines del campus.'
       },
       {
         id: 'photo-7',
-        title: 'Fachada amarilla y plaza UTA',
-        category: 'Arquitectura',
+        title: 'Explanada y acceso central UTA',
+        category: 'Campus',
         date: TODAY_DATE_LABEL,
         camera: 'ISO 100 · f/7.1 · 1/800s',
-        localFile: 'image_271fa7.png',
-        imageUrl: createLocalAssetPlaceholder(
-          'image_271fa7.png',
-          'Fachada amarilla y plaza UTA',
-          '#facc15',
-          '#26200e',
-          '🏛️'
-        ),
-        description: 'La fachada inclinada en tono amarillo con el emblema circular, las escalinatas de la plaza y los árboles alineados bajo un cielo despejado.'
+        imageUrl: 'Captura de pantalla 2026-12-01 180716.png',
+        description: 'Perspectiva de la explanada principal y andador rodeado de cipreses que conducen hacia el edificio administrativo amarillo.'
       },
       {
         id: 'photo-8',
-        title: 'Módulo universitario y áreas verdes',
-        category: 'Urbano',
+        title: 'Módulo A bajo cielo nublado',
+        category: 'Campus',
         date: TODAY_DATE_LABEL,
         camera: 'ISO 250 · f/5.0 · 1/320s',
-        localFile: 'image_272043.jpg',
-        imageUrl: createLocalAssetPlaceholder(
-          'image_272043.jpg',
-          'Módulo universitario y áreas verdes',
-          '#fb923c',
-          '#241811',
-          '🏫'
-        ),
-        description: 'El edificio del módulo universitario enmarcado por ramas frondosas, cielo nublado y césped verde en una postal serena del campus.'
+        imageUrl: 'Captura de pantalla 2026-12-01 180742.png',
+        description: 'Fachada de ladrillo y estructura amarilla del Módulo A rodeada de áreas verdes y árboles bajo un cielo nublado.'
       }
     ];
 
@@ -540,11 +456,11 @@
     const inputDescription = document.getElementById('inputDescription');
 
     /**
-     * Inicializa los datos desde localStorage (clave nueva del 1 de diciembre de 2026) o usa la colección predeterminada.
+     * Inicializa los datos desde localStorage ('biodiversidad_uta_v2') o usa la colección predeterminada.
      */
     function initStorage() {
       try {
-        const saved = localStorage.getItem('biodiversidad_uta_cards_2026_12_01');
+        const saved = localStorage.getItem('biodiversidad_uta_v2');
         if (saved) {
           const parsed = JSON.parse(saved);
           photos = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...initialPhotos];
@@ -559,7 +475,7 @@
 
     function savePhotos() {
       try {
-        localStorage.setItem('biodiversidad_uta_cards_2026_12_01', JSON.stringify(photos));
+        localStorage.setItem('biodiversidad_uta_v2', JSON.stringify(photos));
       } catch (e) {
         console.warn('No se pudo guardar en localStorage:', e);
       }
@@ -570,11 +486,9 @@
      */
     function getCategoryBadgeStyle(category) {
       const styles = {
-        'Naturaleza': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-        'Arquitectura': 'bg-sky-500/20 text-sky-300 border-sky-500/30',
-        'Urbano': 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-        'Retrato': 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        'Aventura': 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+        'Fauna Campus': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        'Comunidad': 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        'Campus': 'bg-sky-500/20 text-sky-300 border-sky-500/30'
       };
       return styles[category] || 'bg-zinc-500/20 text-zinc-300 border-zinc-500/30';
     }
@@ -623,7 +537,7 @@
           photo.title.toLowerCase().includes(query) ||
           photo.category.toLowerCase().includes(query) ||
           photo.description.toLowerCase().includes(query) ||
-          (photo.localFile && photo.localFile.toLowerCase().includes(query));
+          photo.imageUrl.toLowerCase().includes(query);
         return matchesCat && matchesQuery;
       });
 
@@ -639,8 +553,7 @@
 
       galleryGrid.innerHTML = filtered.map((photo, index) => {
         const badgeStyle = getCategoryBadgeStyle(photo.category);
-        const fallbackImg = `https://placehold.co/800x1000/18181f/a1a1aa?text=${encodeURIComponent(photo.title)}`;
-        const primarySrc = photo.localFile ? photo.localFile : photo.imageUrl;
+        const fallbackImg = `https://placehold.co/800x1000/18181f/fbbf24?text=${encodeURIComponent(photo.title)}`;
 
         return `
           <article
@@ -656,10 +569,10 @@
               <!-- CARA FRONTAL: Fotografía -->
               <div class="flip-card-front bg-surface border border-zinc-800/90">
                 <img
-                  src="${primarySrc}"
+                  src="${photo.imageUrl}"
                   alt="${photo.title}"
                   loading="lazy"
-                  onerror="if (!this.dataset.triedData) { this.dataset.triedData = '1'; this.src = '${photo.imageUrl}'; } else { this.onerror = null; this.src = '${fallbackImg}'; }"
+                  onerror="this.onerror=null; this.src='${fallbackImg}';"
                   class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 />
                 
@@ -806,7 +719,7 @@
       inputCategory.value = photo.category;
       inputDate.value = photo.date || TODAY_DATE_LABEL;
       inputCamera.value = photo.camera || '';
-      inputImageUrl.value = photo.localFile || photo.imageUrl;
+      inputImageUrl.value = photo.imageUrl;
       inputDescription.value = photo.description;
 
       photoModal.classList.remove('hidden');
@@ -862,25 +775,19 @@
     });
 
     randomSampleBtn.addEventListener('click', () => {
-      const randomPhoto = initialPhotos[Math.floor(Math.random() * initialPhotos.length)];
-      inputImageUrl.value = randomPhoto.localFile || randomPhoto.imageUrl;
+      const randomUrl = sampleImageUrls[Math.floor(Math.random() * sampleImageUrls.length)];
+      inputImageUrl.value = randomUrl;
     });
 
     photoForm.addEventListener('submit', (e) => {
       e.preventDefault();
-
-      const enteredUrl = inputImageUrl.value.trim();
-      const matchedLocal = initialPhotos.find(
-        p => p.localFile === enteredUrl || p.imageUrl === enteredUrl
-      );
 
       const photoData = {
         title: inputTitle.value.trim(),
         category: inputCategory.value,
         date: inputDate.value.trim() || TODAY_DATE_LABEL,
         camera: inputCamera.value.trim(),
-        localFile: matchedLocal ? matchedLocal.localFile : (!enteredUrl.startsWith('http') && !enteredUrl.startsWith('data:') ? enteredUrl : ''),
-        imageUrl: matchedLocal ? matchedLocal.imageUrl : enteredUrl,
+        imageUrl: inputImageUrl.value.trim(),
         description: inputDescription.value.trim()
       };
 
